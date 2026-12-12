@@ -1,0 +1,584 @@
+{
+ "info": {
+  "name": "CollabDocs",
+  "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+ },
+ "variable": [
+  {
+   "key": "base_url",
+   "value": "http://127.0.0.1:8000"
+  }
+ ],
+ "item": [
+  {
+   "name": "Users",
+   "item": [
+    {
+     "name": "Create user (Asha)",
+     "request": {
+      "method": "POST",
+      "url": "{{base_url}}/api/users/",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"first_name\": \"Asha\",\n  \"last_name\": \"Test\",\n  \"email\": \"asha{{$timestamp}}@example.com\",\n  \"phone\": \"91{{$timestamp}}\"\n}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 201', () => pm.response.to.have.status(201));",
+         "if (pm.response.code === 201) pm.collectionVariables.set('user_id', pm.response.json().id);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Create user (Ravi)",
+     "request": {
+      "method": "POST",
+      "url": "{{base_url}}/api/users/",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"first_name\": \"Ravi\",\n  \"last_name\": \"Test\",\n  \"email\": \"ravi{{$timestamp}}@example.com\",\n  \"phone\": \"92{{$timestamp}}\"\n}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 201', () => pm.response.to.have.status(201));",
+         "if (pm.response.code === 201) pm.collectionVariables.set('member_id', pm.response.json().id);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Get user",
+     "request": {
+      "method": "GET",
+      "url": "{{base_url}}/api/users/{{user_id}}/",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ]
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 200', () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Workspaces",
+   "item": [
+    {
+     "name": "Create workspace",
+     "request": {
+      "method": "POST",
+      "url": "{{base_url}}/api/workspaces/",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"name\": \"Team\",\n  \"owner\": \"{{user_id}}\"\n}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 201', () => pm.response.to.have.status(201));",
+         "if (pm.response.code === 201) pm.collectionVariables.set('workspace_id', pm.response.json().id);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Get workspace",
+     "request": {
+      "method": "GET",
+      "url": "{{base_url}}/api/workspaces/{{workspace_id}}/",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ]
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 200', () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Add member",
+     "request": {
+      "method": "POST",
+      "url": "{{base_url}}/api/workspaces/{{workspace_id}}/members/",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"user\": \"{{member_id}}\",\n  \"role\": \"editor\"\n}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 201', () => pm.response.to.have.status(201));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Add duplicate member (409)",
+     "request": {
+      "method": "POST",
+      "url": "{{base_url}}/api/workspaces/{{workspace_id}}/members/",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"user\": \"{{member_id}}\",\n  \"role\": \"viewer\"\n}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 409', () => pm.response.to.have.status(409));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "List members",
+     "request": {
+      "method": "GET",
+      "url": "{{base_url}}/api/workspaces/{{workspace_id}}/members/",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ]
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 200', () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Workspace summary",
+     "request": {
+      "method": "GET",
+      "url": "{{base_url}}/api/workspaces/{{workspace_id}}/summary/",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ]
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 200', () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Documents",
+   "item": [
+    {
+     "name": "Create document",
+     "request": {
+      "method": "POST",
+      "url": "{{base_url}}/api/documents/",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"title\": \"Design notes\",\n  \"content\": \"First draft\",\n  \"workspace\": \"{{workspace_id}}\",\n  \"created_by\": \"{{user_id}}\"\n}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 201', () => pm.response.to.have.status(201));",
+         "if (pm.response.code === 201) pm.collectionVariables.set('document_id', pm.response.json().id);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Update document",
+     "request": {
+      "method": "PUT",
+      "url": "{{base_url}}/api/documents/{{document_id}}/",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"content\": \"Second draft\",\n  \"saved_by\": \"{{member_id}}\"\n}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 200', () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Rollback demo (409)",
+     "request": {
+      "method": "PUT",
+      "url": "{{base_url}}/api/documents/{{document_id}}/",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       },
+       {
+        "key": "X-Demo-Rollback",
+        "value": "1"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"content\": \"Never saved\",\n  \"saved_by\": \"{{user_id}}\"\n}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 409', () => pm.response.to.have.status(409));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Add tags",
+     "request": {
+      "method": "POST",
+      "url": "{{base_url}}/api/documents/{{document_id}}/tags/",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"tags\": [\n    \"python\",\n    \"django\"\n  ]\n}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 200', () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "List documents",
+     "request": {
+      "method": "GET",
+      "url": "{{base_url}}/api/documents/?workspace={{workspace_id}}&status=draft&tag=python&search=design",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ]
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 200', () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Versions",
+     "request": {
+      "method": "GET",
+      "url": "{{base_url}}/api/documents/{{document_id}}/versions/",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ]
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 200', () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Document stats",
+     "request": {
+      "method": "GET",
+      "url": "{{base_url}}/api/documents/{{document_id}}/stats/",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ]
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 200', () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Comments",
+   "item": [
+    {
+     "name": "Add comment",
+     "request": {
+      "method": "POST",
+      "url": "{{base_url}}/api/comments/",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"document\": \"{{document_id}}\",\n  \"author\": \"{{user_id}}\",\n  \"content\": \"Looks good\"\n}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 201', () => pm.response.to.have.status(201));",
+         "if (pm.response.code === 201) pm.collectionVariables.set('comment_id', pm.response.json().id);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Add reply",
+     "request": {
+      "method": "POST",
+      "url": "{{base_url}}/api/comments/",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"document\": \"{{document_id}}\",\n  \"author\": \"{{member_id}}\",\n  \"content\": \"Thanks\",\n  \"parent\": \"{{comment_id}}\"\n}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 201', () => pm.response.to.have.status(201));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "List threaded comments",
+     "request": {
+      "method": "GET",
+      "url": "{{base_url}}/api/comments/?document={{document_id}}",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ]
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 200', () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Tags",
+   "item": [
+    {
+     "name": "Create tag",
+     "request": {
+      "method": "POST",
+      "url": "{{base_url}}/api/tags/",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"name\": \"tag-{{$timestamp}}\"\n}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 201', () => pm.response.to.have.status(201));"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Audit Logs",
+   "item": [
+    {
+     "name": "Filter audit logs",
+     "request": {
+      "method": "GET",
+      "url": "{{base_url}}/api/audit-logs/?actor={{user_id}}&from=2026-01-01&to=2030-12-31",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ]
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 200', () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
